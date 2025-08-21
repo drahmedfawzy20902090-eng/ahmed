@@ -1,0 +1,777 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ED Triage Form — Dr. Mohamed Fawzy Abdelal</title>
+  <style>
+    :root{
+      --bg:#0b1220;        /* deep navy */
+      --card:#111827;      /* slightly lighter */
+      --muted:#94a3b8;     /* slate */
+      --text:#e5e7eb;      /* light gray */
+      --accent:#22d3ee;    /* cyan */
+      --accent-2:#60a5fa;  /* blue */
+      --danger:#f87171;    /* red */
+      --ok:#34d399;        /* green */
+      --warn:#fbbf24;      /* amber */
+      --border:#1f2937;    /* slate-800 */
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji";
+      background:linear-gradient(180deg, var(--bg), #0a0f1a 40%);
+      color:var(--text);
+      line-height:1.45;
+    }
+    header{
+      position:sticky; top:0; z-index:50;
+      background:rgba(11,18,32,.9);
+      backdrop-filter: blur(8px);
+      border-bottom:1px solid var(--border);
+    }
+    .wrap{max-width:1180px; margin:0 auto; padding:16px 20px}
+    .title{
+      display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+    }
+    .title h1{font-size:1.35rem; margin:0}
+    .title small{color:var(--muted)}
+    .btns{margin-left:auto; display:flex; gap:8px; flex-wrap:wrap}
+    button, .button{
+      appearance:none; border:1px solid var(--border); background:linear-gradient(180deg,#1f2937,#111827);
+      color:var(--text); padding:10px 14px; border-radius:12px; cursor:pointer;
+      transition: transform .06s ease, border-color .2s ease, box-shadow .2s ease;
+      font-weight:600; letter-spacing:.2px;
+    }
+    button:hover, .button:hover{transform:translateY(-1px); border-color:var(--accent)}
+    .ghost{background:transparent}
+    main{max-width:1180px; margin:22px auto; padding:0 20px 60px}
+    form{display:grid; gap:16px}
+    fieldset{
+      border:1px solid var(--border);
+      border-radius:16px; padding:18px; background:linear-gradient(180deg,#0e1626,#0b1220);
+    }
+    legend{
+      padding:0 10px; color:var(--accent); font-weight:700; letter-spacing:.3px; font-size:.95rem;
+    }
+    .grid{display:grid; gap:12px}
+    .cols-2{grid-template-columns: repeat(2, minmax(0,1fr))}
+    .cols-3{grid-template-columns: repeat(3, minmax(0,1fr))}
+    .cols-4{grid-template-columns: repeat(4, minmax(0,1fr))}
+    @media (max-width: 900px){ .cols-4{grid-template-columns: repeat(2, minmax(0,1fr))} }
+    @media (max-width: 680px){ .cols-3{grid-template-columns: repeat(1, minmax(0,1fr))}; .cols-2{grid-template-columns: repeat(1, minmax(0,1fr))}}
+
+    label{display:block; font-size:.86rem; color:var(--muted); margin:0 0 6px}
+    input, select, textarea{
+      width:100%; padding:10px 12px; border-radius:10px; border:1px solid var(--border);
+      background:#0a1426; color:var(--text); outline:none;
+    }
+    input:focus, select:focus, textarea:focus{border-color:var(--accent-2); box-shadow:0 0 0 3px rgba(96,165,250,.15)}
+    textarea{min-height:90px; resize:vertical}
+    .row{display:flex; gap:10px; align-items:center}
+    .hint{color:var(--muted); font-size:.8rem}
+    .badge{display:inline-flex; align-items:center; gap:6px; padding:4px 8px; border-radius:999px; border:1px solid var(--border); background:#0b1324; font-size:.77rem}
+    .pill{border-radius:999px; padding:2px 8px; font-size:.75rem}
+    .ok{color:#072; background:rgba(52,211,153,.15); border-color:rgba(52,211,153,.3)}
+    .warn{color:#7a4b00; background:rgba(251,191,36,.15); border-color:rgba(251,191,36,.3)}
+    .danger{color:#7a0000; background:rgba(248,113,113,.15); border-color:rgba(248,113,113,.3)}
+    .readonly{background:#0a1324; color:#aab0bb}
+    .section-note{margin-top:6px; color:var(--muted); font-size:.82rem}
+
+    .checkbox-grid{
+      display:grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap:10px;
+    }
+    @media (max-width: 1000px){ .checkbox-grid{grid-template-columns: repeat(3,1fr)} }
+    @media (max-width: 720px){ .checkbox-grid{grid-template-columns: repeat(2,1fr)} }
+    @media (max-width: 520px){ .checkbox-grid{grid-template-columns: repeat(1,1fr)} }
+    .check{display:flex; gap:8px; align-items:center; padding:8px 10px; border:1px solid var(--border); border-radius:10px; background:#0a1426}
+
+    .footer-note{color:var(--muted); text-align:center; margin-top:18px; font-size:.8rem}
+
+    /* Print styles */
+    @media print{
+      header, .no-print{display:none !important}
+      body{background:#fff; color:#000}
+      fieldset{background:#fff; border-color:#aaa}
+      input, select, textarea{background:#fff; color:#000; border-color:#999}
+      .wrap, main{max-width:100%; padding:0}
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap title">
+      <div>
+        <h1>Emergency Department Triage — <span style="color:var(--accent-2)">Dr. Mohamed Fawzy Abdelal</span></h1>
+        <small>Emergency Medicine Consultant • ED Intake & Rapid Assessment Form</small>
+      </div>
+      <div class="btns">
+        <button type="button" id="saveDraftBtn" title="Save to this device">Save Draft</button>
+        <button type="button" id="loadDraftBtn" class="ghost" title="Load the last saved draft">Load Draft</button>
+        <button type="button" id="exportBtn" class="ghost" title="Export all fields as JSON">Export JSON</button>
+        <button type="button" id="printBtn" class="button" title="Print or Save as PDF">Print / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <form id="triageForm" novalidate>
+
+      <!-- Patient & Visit Info -->
+      <fieldset>
+        <legend>Patient & Visit Information</legend>
+        <div class="grid cols-4">
+          <div>
+            <label for="mrn">MRN / Patient ID</label>
+            <input id="mrn" name="mrn" placeholder="e.g., 23-001245" />
+          </div>
+          <div>
+            <label for="name">Full Name <span class="pill warn">required</span></label>
+            <input id="name" name="name" placeholder="First Middle Last" required />
+          </div>
+          <div>
+            <label for="dob">Date of Birth</label>
+            <input type="date" id="dob" name="dob" />
+          </div>
+          <div>
+            <label for="age">Age (years)</label>
+            <input id="age" name="age" class="readonly" placeholder="auto" readonly />
+          </div>
+        </div>
+        <div class="grid cols-4">
+          <div>
+            <label for="sex">Sex</label>
+            <select id="sex" name="sex">
+              <option value="">—</option>
+              <option>Female</option>
+              <option>Male</option>
+              <option>Intersex</option>
+              <option>Other / Prefer not to say</option>
+            </select>
+          </div>
+          <div>
+            <label for="pregnant">Pregnant</label>
+            <select id="pregnant" name="pregnant">
+              <option value="">—</option>
+              <option>No</option>
+              <option>Yes</option>
+              <option>Unknown</option>
+            </select>
+            <div class="hint">If applicable</div>
+          </div>
+          <div>
+            <label for="arrival">Arrival Date & Time <span class="pill warn">required</span></label>
+            <input type="datetime-local" id="arrival" name="arrival" required />
+          </div>
+          <div>
+            <label for="mode">Mode of Arrival</label>
+            <select id="mode" name="mode">
+              <option value="">—</option>
+              <option>Walk-in</option>
+              <option>Ambulance</option>
+              <option>Transferred</option>
+              <option>Police / Custody</option>
+              <option>Other</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid cols-4">
+          <div>
+            <label for="weight">Weight (kg)</label>
+            <input id="weight" name="weight" type="number" step="0.1" />
+          </div>
+          <div>
+            <label for="height">Height (cm)</label>
+            <input id="height" name="height" type="number" step="0.1" />
+          </div>
+          <div>
+            <label for="bmi">BMI</label>
+            <input id="bmi" name="bmi" class="readonly" placeholder="auto" readonly />
+          </div>
+          <div>
+            <label for="allergies">Documented Allergies</label>
+            <input id="allergies" name="allergies" placeholder="e.g., Penicillin — rash" />
+          </div>
+        </div>
+      </fieldset>
+
+      <!-- Chief Complaint -->
+      <fieldset>
+        <legend>Chief Complaint & History of Present Illness</legend>
+        <div class="grid cols-3">
+          <div>
+            <label for="chief">Chief Complaint <span class="pill warn">required</span></label>
+            <input id="chief" name="chief" placeholder="e.g., Chest pain" required />
+          </div>
+          <div>
+            <label for="onset">Onset Date & Time</label>
+            <input type="datetime-local" id="onset" name="onset" />
+          </div>
+          <div>
+            <label for="duration">Duration</label>
+            <input id="duration" name="duration" placeholder="e.g., 2 hours" />
+          </div>
+        </div>
+        <div>
+          <label for="hpi">HPI (brief)</label>
+          <textarea id="hpi" name="hpi" placeholder="History of present illness, associated symptoms, progression, relevant negatives, prior similar episodes..."></textarea>
+        </div>
+      </fieldset>
+
+      <!-- Vital Signs -->
+      <fieldset>
+        <legend>Vital Signs</legend>
+        <div class="grid cols-4">
+          <div>
+            <label for="temp">Temperature (°C)</label>
+            <input id="temp" name="temp" type="number" step="0.1" />
+          </div>
+          <div>
+            <label for="hr">Heart Rate (bpm)</label>
+            <input id="hr" name="hr" type="number" step="1" />
+          </div>
+          <div class="row" style="gap:12px">
+            <div style="flex:1">
+              <label for="sbp">SBP (mmHg)</label>
+              <input id="sbp" name="sbp" type="number" step="1" />
+            </div>
+            <div style="flex:1">
+              <label for="dbp">DBP (mmHg)</label>
+              <input id="dbp" name="dbp" type="number" step="1" />
+            </div>
+          </div>
+          <div>
+            <label for="map">MAP (mmHg)</label>
+            <input id="map" name="map" class="readonly" placeholder="auto" readonly />
+          </div>
+        </div>
+        <div class="grid cols-4">
+          <div>
+            <label for="rr">Respiratory Rate (/min)</label>
+            <input id="rr" name="rr" type="number" step="1" />
+          </div>
+          <div>
+            <label for="spo2">SpO? (%)</label>
+            <input id="spo2" name="spo2" type="number" step="1" />
+          </div>
+          <div>
+            <label for="o2">Oxygen Therapy</label>
+            <select id="o2" name="o2">
+              <option value="">Room air</option>
+              <option>Nasal cannula</option>
+              <option>Face mask</option>
+              <option>Non-rebreather mask</option>
+              <option>High-flow nasal cannula</option>
+              <option>Bag-valve mask</option>
+              <option>Mechanical ventilation</option>
+            </select>
+          </div>
+          <div>
+            <label for="o2flow">O? Flow (L/min)</label>
+            <input id="o2flow" name="o2flow" type="number" step="0.5" />
+          </div>
+        </div>
+        <div class="grid cols-4">
+          <div>
+            <label>GCS — Eye</label>
+            <select id="gcsE">
+              <option value="">—</option>
+              <option value="4">4 — Spontaneous</option>
+              <option value="3">3 — To voice</option>
+              <option value="2">2 — To pain</option>
+              <option value="1">1 — None</option>
+            </select>
+          </div>
+          <div>
+            <label>GCS — Verbal</label>
+            <select id="gcsV">
+              <option value="">—</option>
+              <option value="5">5 — Oriented</option>
+              <option value="4">4 — Confused</option>
+              <option value="3">3 — Inappropriate words</option>
+              <option value="2">2 — Incomprehensible sounds</option>
+              <option value="1">1 — None</option>
+              <option value="t">T — Intubated</option>
+            </select>
+          </div>
+          <div>
+            <label>GCS — Motor</label>
+            <select id="gcsM">
+              <option value="">—</option>
+              <option value="6">6 — Obeys commands</option>
+              <option value="5">5 — Localizes pain</option>
+              <option value="4">4 — Withdraws</option>
+              <option value="3">3 — Flexion</option>
+              <option value="2">2 — Extension</option>
+              <option value="1">1 — None</option>
+            </select>
+          </div>
+          <div>
+            <label for="gcsTotal">GCS Total</label>
+            <input id="gcsTotal" class="readonly" placeholder="auto" readonly />
+            <div class="hint">If intubated, verbal noted as “T”</div>
+          </div>
+        </div>
+        <div class="grid cols-4">
+          <div>
+            <label for="avpu">AVPU</label>
+            <select id="avpu" name="avpu">
+              <option value="">—</option>
+              <option>Alert</option>
+              <option>Voice</option>
+              <option>Pain</option>
+              <option>Unresponsive</option>
+            </select>
+          </div>
+          <div>
+            <label for="pain">Pain (0–10)</label>
+            <input type="range" id="pain" name="pain" min="0" max="10" step="1" value="0" oninput="document.getElementById('painOut').value=this.value" />
+            <div class="row"><output id="painOut">0</output></div>
+          </div>
+          <div>
+            <label for="bgl">Blood Glucose (mg/dL)</label>
+            <input id="bgl" name="bgl" type="number" step="1" />
+          </div>
+          <div>
+            <label for="shockIndex">Shock Index</label>
+            <input id="shockIndex" class="readonly" placeholder="auto" readonly />
+            <div class="hint">HR / SBP</div>
+          </div>
+        </div>
+        <div class="section-note">Abnormal vitals will be flagged automatically.</div>
+      </fieldset>
+
+      <!-- Current Symptoms (ROS) -->
+      <fieldset>
+        <legend>Current Symptoms (Review of Systems)</legend>
+        <div class="grid cols-3">
+          <div>
+            <label>General</label>
+            <div class="checkbox-grid">
+              <label class="check"><input type="checkbox" name="ros_general" value="fever"> Fever</label>
+              <label class="check"><input type="checkbox" name="ros_general" value="chills"> Chills</label>
+              <label class="check"><input type="checkbox" name="ros_general" value="fatigue"> Fatigue</label>
+              <label class="check"><input type="checkbox" name="ros_general" value="weight_loss"> Weight loss</label>
+              <label class="check"><input type="checkbox" name="ros_general" value="night_sweats"> Night sweats</label>
+            </div>
+          </div>
+          <div>
+            <label>Cardiovascular</label>
+            <div class="checkbox-grid">
+              <label class="check"><input type="checkbox" name="ros_cv" value="chest_pain"> Chest pain</label>
+              <label class="check"><input type="checkbox" name="ros_cv" value="palpitations"> Palpitations</label>
+              <label class="check"><input type="checkbox" name="ros_cv" value="syncope"> Syncope</label>
+              <label class="check"><input type="checkbox" name="ros_cv" value="edema"> Edema</label>
+              <label class="check"><input type="checkbox" name="ros_cv" value="orthopnea"> Orthopnea</label>
+            </div>
+          </div>
+          <div>
+            <label>Respiratory</label>
+            <div class="checkbox-grid">
+              <label class="check"><input type="checkbox" name="ros_resp" value="dyspnea"> Shortness of breath</label>
+              <label class="check"><input type="checkbox" name="ros_resp" value="cough"> Cough</label>
+              <label class="check"><input type="checkbox" name="ros_resp" value="wheeze"> Wheeze</label>
+              <label class="check"><input type="checkbox" name="ros_resp" value="hemoptysis"> Hemoptysis</label>
+              <label class="check"><input type="checkbox" name="ros_resp" value="pleuritic_pain"> Pleuritic pain</label>
+            </div>
+          </div>
+        </div>
+        <div class="grid cols-3">
+          <div>
+            <label>Gastrointestinal</label>
+            <div class="checkbox-grid">
+              <label class="check"><input type="checkbox" name="ros_gi" value="abdominal_pain"> Abdominal pain</label>
+              <label class="check"><input type="checkbox" name="ros_gi" value="nausea"> Nausea</label>
+              <label class="check"><input type="checkbox" name="ros_gi" value="vomiting"> Vomiting</label>
+              <label class="check"><input type="checkbox" name="ros_gi" value="diarrhea"> Diarrhea</label>
+              <label class="check"><input type="checkbox" name="ros_gi" value="constipation"> Constipation</label>
+            </div>
+          </div>
+          <div>
+            <label>Neurologic</label>
+            <div class="checkbox-grid">
+              <label class="check"><input type="checkbox" name="ros_neuro" value="headache"> Headache</label>
+              <label class="check"><input type="checkbox" name="ros_neuro" value="weakness"> Weakness</label>
+              <label class="check"><input type="checkbox" name="ros_neuro" value="numbness"> Numbness</label>
+              <label class="check"><input type="checkbox" name="ros_neuro" value="seizure"> Seizure</label>
+              <label class="check"><input type="checkbox" name="ros_neuro" value="ams"> Altered mental status</label>
+            </div>
+          </div>
+          <div>
+            <label>Genitourinary</label>
+            <div class="checkbox-grid">
+              <label class="check"><input type="checkbox" name="ros_gu" value="dysuria"> Dysuria</label>
+              <label class="check"><input type="checkbox" name="ros_gu" value="hematuria"> Hematuria</label>
+              <label class="check"><input type="checkbox" name="ros_gu" value="urgency"> Urgency</label>
+              <label class="check"><input type="checkbox" name="ros_gu" value="flank_pain"> Flank pain</label>
+              <label class="check"><input type="checkbox" name="ros_gu" value="vag_bleed"> Vaginal bleeding</label>
+            </div>
+          </div>
+        </div>
+        <div class="grid cols-3">
+          <div>
+            <label>Musculoskeletal</label>
+            <div class="checkbox-grid">
+              <label class="check"><input type="checkbox" name="ros_ms" value="back_pain"> Back pain</label>
+              <label class="check"><input type="checkbox" name="ros_ms" value="joint_pain"> Joint pain</label>
+              <label class="check"><input type="checkbox" name="ros_ms" value="swelling"> Swelling</label>
+              <label class="check"><input type="checkbox" name="ros_ms" value="trauma"> Trauma</label>
+              <label class="check"><input type="checkbox" name="ros_ms" value="limb_pain"> Limb pain</label>
+            </div>
+          </div>
+          <div>
+            <label>Skin</label>
+            <div class="checkbox-grid">
+              <label class="check"><input type="checkbox" name="ros_skin" value="rash"> Rash</label>
+              <label class="check"><input type="checkbox" name="ros_skin" value="wound"> Wound</label>
+              <label class="check"><input type="checkbox" name="ros_skin" value="cellulitis"> Cellulitis</label>
+              <label class="check"><input type="checkbox" name="ros_skin" value="abscess"> Abscess</label>
+              <label class="check"><input type="checkbox" name="ros_skin" value="jaundice"> Jaundice</label>
+            </div>
+          </div>
+          <div>
+            <label>Psychiatric</label>
+            <div class="checkbox-grid">
+              <label class="check"><input type="checkbox" name="ros_psych" value="anxiety"> Anxiety</label>
+              <label class="check"><input type="checkbox" name="ros_psych" value="depression"> Depression</label>
+              <label class="check"><input type="checkbox" name="ros_psych" value="si"> Suicidal ideation</label>
+              <label class="check"><input type="checkbox" name="ros_psych" value="hi"> Homicidal ideation</label>
+              <label class="check"><input type="checkbox" name="ros_psych" value="psychosis"> Psychosis</label>
+            </div>
+          </div>
+        </div>
+        <div>
+          <label for="ros_other">Other symptoms</label>
+          <input id="ros_other" name="ros_other" placeholder="Free text" />
+        </div>
+      </fieldset>
+
+      <!-- Past / Medical / Surgical / Family / Social History -->
+      <fieldset>
+        <legend>Medical, Surgical, Family & Social History</legend>
+        <div class="grid cols-4">
+          <div>
+            <label>PMH (common)</label>
+            <div class="checkbox-grid">
+              <label class="check"><input type="checkbox" name="pmh" value="htn"> Hypertension</label>
+              <label class="check"><input type="checkbox" name="pmh" value="dm"> Diabetes</label>
+              <label class="check"><input type="checkbox" name="pmh" value="cad"> Coronary artery disease</label>
+              <label class="check"><input type="checkbox" name="pmh" value="hf"> Heart failure</label>
+              <label class="check"><input type="checkbox" name="pmh" value="asthma"> Asthma</label>
+              <label class="check"><input type="checkbox" name="pmh" value="copd"> COPD</label>
+              <label class="check"><input type="checkbox" name="pmh" value="ckd"> CKD</label>
+              <label class="check"><input type="checkbox" name="pmh" value="liver"> Chronic liver disease</label>
+              <label class="check"><input type="checkbox" name="pmh" value="stroke"> Stroke</label>
+              <label class="check"><input type="checkbox" name="pmh" value="seizure"> Epilepsy</label>
+              <label class="check"><input type="checkbox" name="pmh" value="cancer"> Cancer</label>
+              <label class="check"><input type="checkbox" name="pmh" value="thyroid"> Thyroid disease</label>
+              <label class="check"><input type="checkbox" name="pmh" value="hiv"> HIV</label>
+              <label class="check"><input type="checkbox" name="pmh" value="pregnancy"> Pregnancy</label>
+            </div>
+          </div>
+          <div>
+            <label>Past Surgical History</label>
+            <textarea id="psh" name="psh" placeholder="Major surgeries and dates"></textarea>
+          </div>
+          <div>
+            <label>Current Medications</label>
+            <textarea id="meds" name="meds" placeholder="Name — dose — frequency"></textarea>
+            <div class="section-note">Anticoagulants/antiplatelets? (e.g., warfarin, DOACs, aspirin, clopidogrel)</div>
+          </div>
+          <div>
+            <label>Immunization / Others</label>
+            <textarea id="imm" name="imm" placeholder="Tetanus, COVID-19, hepatitis, etc."></textarea>
+          </div>
+        </div>
+        <div class="grid cols-3">
+          <div>
+            <label>Family History</label>
+            <div class="checkbox-grid">
+              <label class="check"><input type="checkbox" name="fhx" value="fhx_cad"> CAD / MI</label>
+              <label class="check"><input type="checkbox" name="fhx" value="fhx_dm"> Diabetes</label>
+              <label class="check"><input type="checkbox" name="fhx" value="fhx_htn"> Hypertension</label>
+              <label class="check"><input type="checkbox" name="fhx" value="fhx_stroke"> Stroke</label>
+              <label class="check"><input type="checkbox" name="fhx" value="fhx_cancer"> Cancer</label>
+            </div>
+            <div class="row" style="margin-top:8px"><input id="fhx_other" name="fhx_other" placeholder="Other family history"/></div>
+          </div>
+          <div>
+            <label>Social History</label>
+            <div class="grid cols-2">
+              <div>
+                <label for="smoking">Smoking</label>
+                <select id="smoking" name="smoking">
+                  <option value="">—</option>
+                  <option>Never</option>
+                  <option>Former</option>
+                  <option>Current</option>
+                </select>
+              </div>
+              <div>
+                <label for="alcohol">Alcohol</label>
+                <select id="alcohol" name="alcohol">
+                  <option value="">—</option>
+                  <option>None</option>
+                  <option>Occasional</option>
+                  <option>Regular</option>
+                  <option>Unknown</option>
+                </select>
+              </div>
+              <div>
+                <label for="drugs">Drugs</label>
+                <select id="drugs" name="drugs">
+                  <option value="">—</option>
+                  <option>None</option>
+                  <option>Occasional</option>
+                  <option>Regular</option>
+                  <option>Unknown</option>
+                </select>
+              </div>
+              <div>
+                <label for="occupation">Occupation</label>
+                <input id="occupation" name="occupation" placeholder="e.g., Teacher" />
+              </div>
+            </div>
+          </div>
+          <div>
+            <label>Exposure / Infection Risk</label>
+            <div class="checkbox-grid">
+              <label class="check"><input type="checkbox" name="isolation" value="fever_travel"> Fever + travel</label>
+              <label class="check"><input type="checkbox" name="isolation" value="tb"> Known TB</label>
+              <label class="check"><input type="checkbox" name="isolation" value="covid"> Suspected COVID-19</label>
+              <label class="check"><input type="checkbox" name="isolation" value="mrsa"> MRSA / VRE</label>
+              <label class="check"><input type="checkbox" name="isolation" value="none"> None</label>
+            </div>
+          </div>
+        </div>
+      </fieldset>
+
+      <!-- Triage Assessment -->
+      <fieldset>
+        <legend>Triage Assessment</legend>
+        <div class="grid cols-3">
+          <div>
+            <label for="esi">ESI Level (1–5)</label>
+            <select id="esi" name="esi">
+              <option value="">—</option>
+              <option value="1">1 — Immediate life-saving intervention</option>
+              <option value="2">2 — High risk / severe pain / confused or lethargic</option>
+              <option value="3">3 — Multiple resources likely</option>
+              <option value="4">4 — One resource</option>
+              <option value="5">5 — No resources</option>
+            </select>
+          </div>
+          <div>
+            <label for="riskFlags">Critical Risk Flags</label>
+            <div class="checkbox-grid">
+              <label class="check"><input type="checkbox" name="risk" value="airway"> Airway compromise</label>
+              <label class="check"><input type="checkbox" name="risk" value="breathing"> Severe respiratory distress</label>
+              <label class="check"><input type="checkbox" name="risk" value="circulation"> Hypotension / shock</label>
+              <label class="check"><input type="checkbox" name="risk" value="neuro"> New focal deficit / seizure</label>
+              <label class="check"><input type="checkbox" name="risk" value="trauma"> Major trauma</label>
+              <label class="check"><input type="checkbox" name="risk" value="mi"> STEMI suspected</label>
+              <label class="check"><input type="checkbox" name="risk" value="stroke"> Acute stroke suspected</label>
+              <label class="check"><input type="checkbox" name="risk" value="sepsis"> Suspected sepsis</label>
+              <label class="check"><input type="checkbox" name="risk" value="preg"> Pregnancy >20 wks / obstetric emergency</label>
+            </div>
+          </div>
+          <div>
+            <label for="notes">Primary Survey & Notes</label>
+            <textarea id="notes" name="notes" placeholder="Airway, Breathing, Circulation, Disability, Exposure; focused exam; initial management..."></textarea>
+          </div>
+        </div>
+      </fieldset>
+
+      <!-- Orders & Disposition -->
+      <fieldset>
+        <legend>Investigations, Orders & Disposition</legend>
+        <div class="grid cols-3">
+          <div>
+            <label>Initial Orders</label>
+            <div class="checkbox-grid">
+              <label class="check"><input type="checkbox" name="orders" value="ecg"> ECG</label>
+              <label class="check"><input type="checkbox" name="orders" value="cxr"> Chest X-ray</label>
+              <label class="check"><input type="checkbox" name="orders" value="labs"> Labs (CBC/Chem/CRP/etc.)</label>
+              <label class="check"><input type="checkbox" name="orders" value="trop"> Troponin</label>
+              <label class="check"><input type="checkbox" name="orders" value="gas"> ABG/VBG</label>
+              <label class="check"><input type="checkbox" name="orders" value="fluids"> IV Fluids</label>
+              <label class="check"><input type="checkbox" name="orders" value="analgesia"> Analgesia</label>
+              <label class="check"><input type="checkbox" name="orders" value="antibiotics"> Antibiotics</label>
+            </div>
+          </div>
+          <div>
+            <label>ED Disposition (planned)</label>
+            <select id="dispo" name="dispo">
+              <option value="">—</option>
+              <option>To physician now</option>
+              <option>Fast track</option>
+              <option>ED observation</option>
+              <option>Admit</option>
+              <option>Discharge</option>
+              <option>Against medical advice</option>
+            </select>
+          </div>
+          <div>
+            <label>Isolation Precautions</label>
+            <select id="isolation" name="isolation">
+              <option value="">Standard</option>
+              <option>Contact</option>
+              <option>Droplet</option>
+              <option>Airborne</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid cols-3">
+          <div>
+            <label for="nurse">Triage Nurse</label>
+            <input id="nurse" name="nurse" placeholder="Name / signature" />
+          </div>
+          <div>
+            <label for="triageStart">Triage Start</label>
+            <input type="time" id="triageStart" name="triageStart" />
+          </div>
+          <div>
+            <label for="triageEnd">Triage End</label>
+            <input type="time" id="triageEnd" name="triageEnd" />
+          </div>
+        </div>
+      </fieldset>
+
+      <div class="footer-note no-print">
+        Designed for professional use by Emergency Department staff. This form does not replace clinical judgement.
+        <span id="lastSaved" style="margin-left:8px"></span>
+      </div>
+
+    </form>
+  </main>
+
+  <script>
+    (function(){
+      const $ = (id)=>document.getElementById(id);
+
+      function toNum(v){ const n = parseFloat(v); return isFinite(n)? n : null }
+
+      function calcAge(){
+        const dob = $('dob').value; if(!dob){ $('age').value=''; return }
+        const birth = new Date(dob);
+        const today = new Date();
+        let age = today.getFullYear() - birth.getFullYear();
+        const m = today.getMonth() - birth.getMonth();
+        if(m < 0 || (m===0 && today.getDate() < birth.getDate())) age--;
+        $('age').value = age >= 0 ? age : '';
+      }
+
+      function calcBMI(){
+        const w = toNum($('weight').value); const hcm = toNum($('height').value);
+        if(!w || !hcm){ $('bmi').value=''; return }
+        const h = hcm/100; const bmi = w/(h*h);
+        $('bmi').value = bmi? bmi.toFixed(1) : '';
+      }
+
+      function calcMAP(){
+        const sbp = toNum($('sbp').value); const dbp = toNum($('dbp').value);
+        const map = (sbp && dbp)? ((sbp + 2*dbp)/3): null;
+        $('map').value = map? Math.round(map) : '';
+      }
+
+      function calcShock(){
+        const hr = toNum($('hr').value); const sbp = toNum($('sbp').value);
+        const si = (hr && sbp)? (hr/sbp) : null;
+        $('shockIndex').value = si? si.toFixed(2) : '';
+        setFlag('shockIndex', si && si>0.9? 'danger': '');
+      }
+
+      function calcGCS(){
+        const e = $('gcsE').value, v = $('gcsV').value, m = $('gcsM').value;
+        if(v==='t'){$('gcsTotal').value = ( (parseInt(e)||0) + (parseInt(m)||0) ) + 'T'; return}
+        const total = (parseInt(e)||0) + (parseInt(v)||0) + (parseInt(m)||0);
+        $('gcsTotal').value = total? String(total) : '';
+      }
+
+      function setFlag(id, level){
+        const input = $(id);
+        input.classList.remove('ok','warn','danger');
+        if(level) input.classList.add(level);
+      }
+
+      function flagVitals(){
+        const t = toNum($('temp').value);
+        const hr = toNum($('hr').value);
+        const rr = toNum($('rr').value);
+        const sbp = toNum($('sbp').value);
+        const spo2 = toNum($('spo2').value);
+        const o2 = $('o2').value;
+        setFlag('temp', (t && (t<35 || t>=38))? 'warn' : '');
+        setFlag('hr', (hr && (hr<50 || hr>100))? 'warn' : '');
+        setFlag('rr', (rr && (rr<8 || rr>22))? 'warn' : '');
+        setFlag('sbp', (sbp && sbp<90)? 'danger' : '');
+        setFlag('spo2', (spo2 && ((o2? spo2<94 : spo2<90)))? 'warn' : '');
+      }
+
+      function updateAll(){ calcAge(); calcBMI(); calcMAP(); calcShock(); calcGCS(); flagVitals(); }
+
+      // Auto-fill arrival now
+      if(!$('arrival').value){
+        const now = new Date();
+        const tzOffset = new Date(now.getTime() - now.getTimezoneOffset()*60000).toISOString().slice(0,16);
+        $('arrival').value = tzOffset;
+      }
+
+      // Wire events
+      ['dob','weight','height','sbp','dbp','hr','rr','spo2','temp','o2','o2flow','gcsE','gcsV','gcsM']
+        .forEach(id => $(id).addEventListener('input', updateAll));
+      updateAll();
+
+      // Draft save/load
+      const FORM_KEY = 'ed_triage_form_v1';
+      $('saveDraftBtn').addEventListener('click', ()=>{
+        const data = Object.fromEntries(new FormData($('triageForm')).entries());
+        localStorage.setItem(FORM_KEY, JSON.stringify({data, savedAt: new Date().toISOString()}));
+        showSaved();
+      });
+      $('loadDraftBtn').addEventListener('click', ()=>{
+        const raw = localStorage.getItem(FORM_KEY); if(!raw) return alert('No draft found on this device.');
+        const {data} = JSON.parse(raw);
+        for(const [k,v] of Object.entries(data)){
+          const el = document.querySelector(`[name="${CSS.escape(k)}"]`) || $(k);
+          if(!el) continue;
+          if(el.type==='checkbox' || el.type==='radio'){
+            document.querySelectorAll(`[name="${CSS.escape(k)}"][value="${CSS.escape(v)}"]`).forEach(x=>x.checked=true);
+          } else { el.value = v }
+        }
+        updateAll();
+      });
+      function showSaved(){
+        const raw = localStorage.getItem(FORM_KEY); if(!raw){ $('lastSaved').textContent=''; return }
+        const {savedAt} = JSON.parse(raw); const d = new Date(savedAt);
+        $('lastSaved').textContent = `Last saved: ${d.toLocaleString()}`;
+      }
+      showSaved();
+
+      // Export JSON
+      $('exportBtn').addEventListener('click', ()=>{
+        const form = $('triageForm');
+        const data = {};
+        // Handle multi-value checkboxes
+        new FormData(form).forEach((value, key)=>{
+          if(key in data){
+            if(Array.isArray(data[key])) data[key].push(value); else data[key] = [data[key], value];
+          } else {
+            data[key] = value;
+          }
+        });
+        const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `ED-triage-${(data.name||'patient').replace(/\s+/g,'_')}.json`;
+        a.click();
+      });
+
+      // Print
+      $('printBtn').addEventListener('click', ()=> window.print());
+    })();
+  </script>
+</body>
+</html>
